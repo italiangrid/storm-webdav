@@ -14,8 +14,8 @@ public class RobotsTxtController {
   @GetMapping(path = "/robots.txt", produces = MediaType.TEXT_PLAIN_VALUE)
   String getRobotsTxt() {
     return """
-        User-agent: *
-        Disallow: /
-        """;
+    User-agent: *
+    Disallow: /
+    """;
   }
 }

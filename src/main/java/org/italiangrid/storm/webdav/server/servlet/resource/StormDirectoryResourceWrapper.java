@@ -135,16 +135,14 @@ public class StormDirectoryResourceWrapper extends Resource {
     List<StormFsResourceView> resources = new ArrayList<>();
 
     rawListing.stream()
-        .map(
-            r ->
-                new StormFsResourceView(
-                    r.getFileName(),
-                    r.isDirectory(),
-                    URIUtil.addEncodedPaths(encodedBase, r.getFileName()),
-                    r.length(),
-                    Date.from(r.lastModified()),
-                    pathResolver.getLocality(
-                        URIUtil.addEncodedPaths(encodedBase, r.getFileName()))))
+        .map(r ->
+            new StormFsResourceView(
+                r.getFileName(),
+                r.isDirectory(),
+                URIUtil.addEncodedPaths(encodedBase, r.getFileName()),
+                r.length(),
+                Date.from(r.lastModified()),
+                pathResolver.getLocality(URIUtil.addEncodedPaths(encodedBase, r.getFileName()))))
         .forEach(resources::add);
 
     context.setVariable("parentDir", parentDir);

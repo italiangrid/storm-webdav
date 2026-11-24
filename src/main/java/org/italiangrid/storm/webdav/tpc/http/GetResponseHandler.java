@@ -105,30 +105,27 @@ public class GetResponseHandler extends ResponseHandlerSupport
             Optional.ofNullable(response.getFirstHeader(HttpHeaders.CONTENT_LENGTH))
                 .map(Header::getValue)
                 .map(Long::parseLong);
-        contentLenght.ifPresent(
-            contentLenghtValue -> {
-              if (contentLenghtValue < storageAreaInfo.minFileSize()) {
-                throw new FileTooSmall(
-                    "File too small: minimum size " + storageAreaInfo.minFileSize() + " bytes");
-              }
-            });
+        contentLenght.ifPresent(contentLenghtValue -> {
+          if (contentLenghtValue < storageAreaInfo.minFileSize()) {
+            throw new FileTooSmall(
+                "File too small: minimum size " + storageAreaInfo.minFileSize() + " bytes");
+          }
+        });
         // If the PASSIVE site answers with a digest that does not match the one provided by the
         // client, the ACTIVE site can short-cut and avoid performing a digest computation on the
         // data and fail the transfer.
         Optional.ofNullable(response.getFirstHeader(TransferConstants.REPR_DIGEST_HEADER))
             .map(Header::getValue)
             .flatMap(Adler32DigestHeaderHelper::extractAdler32DigestFromHeaderValue)
-            .ifPresent(
-                passiveSiteChecksum ->
-                    request
-                        .expectedChecksum()
-                        .ifPresent(
-                            expectedChecksum -> {
-                              if (!expectedChecksum.equals(passiveSiteChecksum)) {
-                                throw new ChecksumVerificationError(
-                                    "client/server checksum mismatch (checksum received from remote server mismatch)");
-                              }
-                            }));
+            .ifPresent(passiveSiteChecksum ->
+                request
+                    .expectedChecksum()
+                    .ifPresent(expectedChecksum -> {
+                      if (!expectedChecksum.equals(passiveSiteChecksum)) {
+                        throw new ChecksumVerificationError(
+                            "client/server checksum mismatch (checksum received from remote server mismatch)");
+                      }
+                    }));
 
         writeEntityToStream(entity, fileStream);
 
@@ -153,13 +150,12 @@ public class GetResponseHandler extends ResponseHandlerSupport
         // corruption during traffic.
         request
             .expectedChecksum()
-            .ifPresent(
-                expectedChecksum -> {
-                  if (!expectedChecksum.equals(checksum)) {
-                    throw new ChecksumVerificationError(
-                        "client/server checksum mismatch (checksum of the received file mismatch)");
-                  }
-                });
+            .ifPresent(expectedChecksum -> {
+              if (!expectedChecksum.equals(checksum)) {
+                throw new ChecksumVerificationError(
+                    "client/server checksum mismatch (checksum of the received file mismatch)");
+              }
+            });
         attributesHelper.setChecksumAttribute(fileStream.getPath(), checksum);
         if (storageAreaInfo.tapeEnabled()) {
           try {

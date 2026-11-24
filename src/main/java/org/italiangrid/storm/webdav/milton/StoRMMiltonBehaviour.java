@@ -136,29 +136,27 @@ public class StoRMMiltonBehaviour implements Filter {
     }
     Adler32DigestHeaderHelper.extractAdler32DigestFromHeaderValue(
             request.getHeaders().get(TransferConstants.REPR_DIGEST_HEADER.toLowerCase()))
-        .ifPresent(
-            reprDigestChecksum -> {
-              String checksum;
+        .ifPresent(reprDigestChecksum -> {
+          String checksum;
+          try {
+            checksum = attrsHelper.getChecksumAttribute(filePath);
+          } catch (IOException e) {
+            throw new ChecksumVerificationError("Error retrieving checksum from the file system");
+          }
+          if (!checksum.equals(reprDigestChecksum)) {
+            if (deleteFilesWithMismatchedChecksums) {
               try {
-                checksum = attrsHelper.getChecksumAttribute(filePath);
+                Files.delete(filePath);
               } catch (IOException e) {
-                throw new ChecksumVerificationError(
-                    "Error retrieving checksum from the file system");
+                LOG.warn(
+                    "Cannot delete file received with the wrong checksum {}: {}",
+                    resolver.resolvePath(request.getAbsolutePath()),
+                    e.getMessage(),
+                    e);
               }
-              if (!checksum.equals(reprDigestChecksum)) {
-                if (deleteFilesWithMismatchedChecksums) {
-                  try {
-                    Files.delete(filePath);
-                  } catch (IOException e) {
-                    LOG.warn(
-                        "Cannot delete file received with the wrong checksum {}: {}",
-                        resolver.resolvePath(request.getAbsolutePath()),
-                        e.getMessage(),
-                        e);
-                  }
-                }
-                throw new ChecksumVerificationError("client/server checksum mismatch");
-              }
-            });
+            }
+            throw new ChecksumVerificationError("client/server checksum mismatch");
+          }
+        });
   }
 }

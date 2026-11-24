@@ -43,13 +43,12 @@ public class SAConfigurationParser implements StorageAreaConfiguration {
     directorySanityChecks(dir);
 
     File[] saFiles =
-        dir.listFiles(
-            (file, name) -> {
-              if (RESERVED_SA_NAMES.contains(name) && name.endsWith(PROPERTIES_FILENAME_SUFFIX)) {
-                log.warn("Skipping {} as it is a reserved storage area name", name);
-              }
-              return !RESERVED_SA_NAMES.contains(name) && name.endsWith(PROPERTIES_FILENAME_SUFFIX);
-            });
+        dir.listFiles((file, name) -> {
+          if (RESERVED_SA_NAMES.contains(name) && name.endsWith(PROPERTIES_FILENAME_SUFFIX)) {
+            log.warn("Skipping {} as it is a reserved storage area name", name);
+          }
+          return !RESERVED_SA_NAMES.contains(name) && name.endsWith(PROPERTIES_FILENAME_SUFFIX);
+        });
 
     if (saFiles.length == 0) {
       String msg =

@@ -190,44 +190,42 @@ public class TransferFilter extends TransferFilterSupport implements Filter {
 
   protected void logTransferDone(GetTransferRequest req) {
     req.lastTransferStatus()
-        .ifPresent(
-            lastStatus -> {
-              if (TransferStatus.Status.DONE.equals(lastStatus.getStatus())) {
-                if (LOG.isInfoEnabled()) {
-                  LOG.info(
-                      "Pull third-party transfer completed: {}. Source: {}, Destination: {}, Bytes transferred: {}, Duration (msec): {}, Throughput: {}/sec, id: {}",
-                      lastStatus,
-                      req.remoteURI(),
-                      req.path(),
-                      req.bytesTransferred(),
-                      req.duration().toMillis(),
-                      getUserFriendlyThroughputString(req),
-                      req.uuid());
-                }
-              } else {
-                LOG.warn(
-                    "Pull third-party transfer completed: {}. Source: {}, Destination: {}",
-                    lastStatus,
-                    req.remoteURI(),
-                    req.path());
-              }
-            });
+        .ifPresent(lastStatus -> {
+          if (TransferStatus.Status.DONE.equals(lastStatus.getStatus())) {
+            if (LOG.isInfoEnabled()) {
+              LOG.info(
+                  "Pull third-party transfer completed: {}. Source: {}, Destination: {}, Bytes transferred: {}, Duration (msec): {}, Throughput: {}/sec, id: {}",
+                  lastStatus,
+                  req.remoteURI(),
+                  req.path(),
+                  req.bytesTransferred(),
+                  req.duration().toMillis(),
+                  getUserFriendlyThroughputString(req),
+                  req.uuid());
+            }
+          } else {
+            LOG.warn(
+                "Pull third-party transfer completed: {}. Source: {}, Destination: {}",
+                lastStatus,
+                req.remoteURI(),
+                req.path());
+          }
+        });
   }
 
   protected void logTransferDone(PutTransferRequest req) {
     if (LOG.isInfoEnabled()) {
       req.lastTransferStatus()
-          .ifPresent(
-              lastTransferStatus ->
-                  LOG.info(
-                      "Push third-party transfer completed: {}. Source: {}, Destination: {}, Bytes transferred: {}, Duration (msec): {}, Throughput: {}/sec, id: {}",
-                      lastTransferStatus,
-                      req.path(),
-                      req.remoteURI(),
-                      req.bytesTransferred(),
-                      req.duration().toMillis(),
-                      getUserFriendlyThroughputString(req),
-                      req.uuid()));
+          .ifPresent(lastTransferStatus ->
+              LOG.info(
+                  "Push third-party transfer completed: {}. Source: {}, Destination: {}, Bytes transferred: {}, Duration (msec): {}, Throughput: {}/sec, id: {}",
+                  lastTransferStatus,
+                  req.path(),
+                  req.remoteURI(),
+                  req.bytesTransferred(),
+                  req.duration().toMillis(),
+                  getUserFriendlyThroughputString(req),
+                  req.uuid()));
     }
   }
 

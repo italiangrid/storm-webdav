@@ -30,16 +30,14 @@ public class OidcLoginController {
 
     clients =
         clientProperties.getRegistration().entrySet().stream()
-            .map(
-                e -> {
-                  Provider provider =
-                      clientProperties.getProvider().get(e.getValue().getProvider());
-                  OidcClientModel m = new OidcClientModel();
-                  m.setName(e.getValue().getClientName());
-                  m.setIssuer(provider.getIssuerUri());
-                  m.setUrl(String.format("/oauth2/authorization/%s", e.getKey()));
-                  return m;
-                })
+            .map(e -> {
+              Provider provider = clientProperties.getProvider().get(e.getValue().getProvider());
+              OidcClientModel m = new OidcClientModel();
+              m.setName(e.getValue().getClientName());
+              m.setIssuer(provider.getIssuerUri());
+              m.setUrl(String.format("/oauth2/authorization/%s", e.getKey()));
+              return m;
+            })
             .toList();
   }
 

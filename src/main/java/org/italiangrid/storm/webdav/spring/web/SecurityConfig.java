@@ -148,22 +148,21 @@ public class SecurityConfig {
     http.oauth2ResourceServer(
         oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(authConverter)));
 
-    http.authorizeHttpRequests(
-        authorize ->
-            authorize
-                .requestMatchers(
-                    "/",
-                    "/robots.txt",
-                    PathConstants.ASSETS_PATH + "/**",
-                    PathConstants.AUTHN_INFO_PATH,
-                    PathConstants.ACTUATOR_PATH + "/**",
-                    PathConstants.ERRORS_PATH + "/*",
-                    "/status/metrics",
-                    PathConstants.OAUTH_TOKEN_PATH,
-                    "/.well-known/oauth-authorization-server",
-                    "/.well-known/openid-configuration",
-                    "/.well-known/wlcg-tape-rest-api")
-                .permitAll());
+    http.authorizeHttpRequests(authorize ->
+        authorize
+            .requestMatchers(
+                "/",
+                "/robots.txt",
+                PathConstants.ASSETS_PATH + "/**",
+                PathConstants.AUTHN_INFO_PATH,
+                PathConstants.ACTUATOR_PATH + "/**",
+                PathConstants.ERRORS_PATH + "/*",
+                "/status/metrics",
+                PathConstants.OAUTH_TOKEN_PATH,
+                "/.well-known/oauth-authorization-server",
+                "/.well-known/openid-configuration",
+                "/.well-known/wlcg-tape-rest-api")
+            .permitAll());
 
     configureOidcAuthn(http);
 
@@ -175,13 +174,12 @@ public class SecurityConfig {
     AccessDeniedHandlerImpl handler = new AccessDeniedHandlerImpl();
     handler.setErrorPage(PathConstants.ERRORS_PATH + "/403");
 
-    http.logout(
-        logout ->
-            logout
-                .logoutUrl(PathConstants.LOGOUT_PATH)
-                .clearAuthentication(true)
-                .invalidateHttpSession(true)
-                .logoutSuccessUrl("/"));
+    http.logout(logout ->
+        logout
+            .logoutUrl(PathConstants.LOGOUT_PATH)
+            .clearAuthentication(true)
+            .invalidateHttpSession(true)
+            .logoutSuccessUrl("/"));
 
     if (!oauthProperties.isEnableOidc()) {
       http.exceptionHandling(
@@ -259,21 +257,19 @@ public class SecurityConfig {
       String readAccessRule =
           String.format("hasAuthority('%s')", SAPermission.canRead(sa).getAuthority());
       LOG.debug("Read access rule: {}", readAccessRule);
-      http.authorizeHttpRequests(
-          authorize ->
-              authorize
-                  .requestMatchers(new ReadonlyHttpMethodMatcher(ap + "/**"))
-                  .access(
-                      fineGrainedAuthorizationManager(
-                          new WebExpressionAuthorizationManager(readAccessRule))));
+      http.authorizeHttpRequests(authorize ->
+          authorize
+              .requestMatchers(new ReadonlyHttpMethodMatcher(ap + "/**"))
+              .access(
+                  fineGrainedAuthorizationManager(
+                      new WebExpressionAuthorizationManager(readAccessRule))));
 
-      http.authorizeHttpRequests(
-          authorize ->
-              authorize
-                  .requestMatchers(ap + "/**")
-                  .access(
-                      fineGrainedAuthorizationManager(
-                          new WebExpressionAuthorizationManager(writeAccessRule))));
+      http.authorizeHttpRequests(authorize ->
+          authorize
+              .requestMatchers(ap + "/**")
+              .access(
+                  fineGrainedAuthorizationManager(
+                      new WebExpressionAuthorizationManager(writeAccessRule))));
     }
   }
 

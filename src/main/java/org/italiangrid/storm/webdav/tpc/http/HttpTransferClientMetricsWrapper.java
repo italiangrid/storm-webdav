@@ -72,9 +72,8 @@ public class HttpTransferClientMetricsWrapper implements TransferClient {
     if (request.endedSuccesfully()) {
       request
           .transferThroughputBytesPerSec()
-          .ifPresent(
-              transferThroughputBytesPerSec ->
-                  pullThroughput.update(transferThroughputBytesPerSec.longValue()));
+          .ifPresent(transferThroughputBytesPerSec ->
+              pullThroughput.update(transferThroughputBytesPerSec.longValue()));
     }
   }
 
@@ -82,9 +81,8 @@ public class HttpTransferClientMetricsWrapper implements TransferClient {
     if (request.endedSuccesfully()) {
       request
           .transferThroughputBytesPerSec()
-          .ifPresent(
-              transferThroughputBytesPerSec ->
-                  pushThroughput.update(transferThroughputBytesPerSec.longValue()));
+          .ifPresent(transferThroughputBytesPerSec ->
+              pushThroughput.update(transferThroughputBytesPerSec.longValue()));
     }
   }
 
