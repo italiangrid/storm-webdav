@@ -281,25 +281,24 @@ public final class HttpTransferClient implements TransferClient, DisposableBean 
 
     request
         .expectedChecksum()
-        .ifPresent(
-            expectedChecksum -> {
-              try {
-                String fileChecksum =
-                    attributesHelper.getChecksumAttribute(resolver.getPath(request.path()));
-                if (!expectedChecksum.equals(fileChecksum)) {
-                  LOG.warn(
-                      "Checksum mismatch in push-mode TPC: expected checksum '{}', file checksum '{}'",
-                      expectedChecksum,
-                      fileChecksum);
-                }
-              } catch (IOException e) {
-                LOG.warn(
-                    "Error retrieving checksum value for path '{}': {}",
-                    pathResolved,
-                    e.getMessage(),
-                    e);
-              }
-            });
+        .ifPresent(expectedChecksum -> {
+          try {
+            String fileChecksum =
+                attributesHelper.getChecksumAttribute(resolver.getPath(request.path()));
+            if (!expectedChecksum.equals(fileChecksum)) {
+              LOG.warn(
+                  "Checksum mismatch in push-mode TPC: expected checksum '{}', file checksum '{}'",
+                  expectedChecksum,
+                  fileChecksum);
+            }
+          } catch (IOException e) {
+            LOG.warn(
+                "Error retrieving checksum value for path '{}': {}",
+                pathResolved,
+                e.getMessage(),
+                e);
+          }
+        });
 
     ScheduledFuture<?> reportTask =
         executorService.scheduleAtFixedRate(

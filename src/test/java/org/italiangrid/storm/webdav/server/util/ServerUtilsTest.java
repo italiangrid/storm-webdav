@@ -67,7 +67,8 @@ class ServerUtilsTest {
         Af8EBTADAQH/MBoGA1UdEQQTMBGCCWxvY2FsaG9zdIcEfwAAATAFBgMrZXADQQCc
         +gqquShlwqULa3Oxr4ZmEJKzA8YoOJxovKrSJe2yoDckk/PvXffe8LmLs2liOtTy
         WLLynFRZj9VUncWOS4cI
-        -----END CERTIFICATE-----""";
+        -----END CERTIFICATE-----\
+        """;
     ByteArrayInputStream in = new ByteArrayInputStream(cert.getBytes());
     CertificateFactory cf = CertificateFactory.getInstance("X.509");
     return (X509Certificate) cf.generateCertificate(in);
@@ -111,7 +112,8 @@ class ServerUtilsTest {
             Certificate validation error for chain: Certificate chain, 1 elements:
             -----Certificate 1-----
             X.509 v3 certificate, Subject: O=Internet Widgits Pty Ltd,ST=Some-State,C=AU, Issuer: O=Internet Widgits Pty Ltd,ST=Some-State,C=AU
-            . Error: Certificate has expired on: {0}"""));
+            . Error: Certificate has expired on: {0}\
+            """));
   }
 
   @Test

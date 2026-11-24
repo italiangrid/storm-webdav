@@ -40,19 +40,18 @@ public class DefaultExtendedFileAttributesHelper implements ExtendedAttributesHe
   protected String getAttributeValue(File f, String attributeName) throws IOException {
     Observation observation =
         Observation.createNotStarted("extended-file-attribute-get-value", this.observationRegistry);
-    return observation.observeChecked(
-        () -> {
-          String userAttributeName = USER_NAMESPACE + attributeName;
-          String path = f.toPath().toString();
-          Collection<String> attrNames = getExtendedFileAttributeNames(f);
-          if (attrNames.contains(userAttributeName)) {
-            // XAttrUtil is used because UserDefinedFileAttributeView do an openat potentially
-            // triggering
-            // a transparent recall
-            return XAttrUtil.getXAttr(path, userAttributeName);
-          }
-          return null;
-        });
+    return observation.observeChecked(() -> {
+      String userAttributeName = USER_NAMESPACE + attributeName;
+      String path = f.toPath().toString();
+      Collection<String> attrNames = getExtendedFileAttributeNames(f);
+      if (attrNames.contains(userAttributeName)) {
+        // XAttrUtil is used because UserDefinedFileAttributeView do an openat potentially
+        // triggering
+        // a transparent recall
+        return XAttrUtil.getXAttr(path, userAttributeName);
+      }
+      return null;
+    });
   }
 
   @Override
@@ -61,21 +60,20 @@ public class DefaultExtendedFileAttributesHelper implements ExtendedAttributesHe
 
     Observation observation =
         Observation.createNotStarted("extended-file-attribute-set-value", this.observationRegistry);
-    observation.observeChecked(
-        () -> {
-          Objects.requireNonNull(f);
-          Assert.hasText(attributeName, "Attribute name must not be empty");
+    observation.observeChecked(() -> {
+      Objects.requireNonNull(f);
+      Assert.hasText(attributeName, "Attribute name must not be empty");
 
-          UserDefinedFileAttributeView faView =
-              Files.getFileAttributeView(f.toPath(), UserDefinedFileAttributeView.class);
+      UserDefinedFileAttributeView faView =
+          Files.getFileAttributeView(f.toPath(), UserDefinedFileAttributeView.class);
 
-          if (faView == null) {
-            throw new IOException(
-                USERDEFINEDFILEATTRIBUTEVIEW_NOT_SUPPORTED_MESSAGE + f.getAbsolutePath());
-          }
+      if (faView == null) {
+        throw new IOException(
+            USERDEFINEDFILEATTRIBUTEVIEW_NOT_SUPPORTED_MESSAGE + f.getAbsolutePath());
+      }
 
-          faView.write(attributeName, StandardCharsets.UTF_8.encode(attributeValue));
-        });
+      faView.write(attributeName, StandardCharsets.UTF_8.encode(attributeValue));
+    });
   }
 
   @Override

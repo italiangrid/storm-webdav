@@ -33,15 +33,14 @@ public class MetricsReplaceContentStrategy implements ReplaceContentStrategy {
   public void replaceContent(InputStream in, Long length, File targetFile) throws IOException {
     Observation observation =
         Observation.createNotStarted("replace-content", this.observationRegistry);
-    observation.observeChecked(
-        () -> {
-          Timer.Context context = timer.time();
+    observation.observeChecked(() -> {
+      Timer.Context context = timer.time();
 
-          try {
-            delegate.replaceContent(in, length, targetFile);
-          } finally {
-            context.stop();
-          }
-        });
+      try {
+        delegate.replaceContent(in, length, targetFile);
+      } finally {
+        context.stop();
+      }
+    });
   }
 }
