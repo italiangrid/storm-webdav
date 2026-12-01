@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.Adler32;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties.BufferProperties;
 import org.italiangrid.storm.webdav.fs.DefaultFSStrategy;
 import org.italiangrid.storm.webdav.fs.attrs.ExtendedAttributesHelper;
 import org.junit.jupiter.api.Test;
@@ -34,7 +36,11 @@ class DefaultFSStrategyTest {
   @Test
   void createCopiesStreamAndSetsAdler32Checksum() throws IOException {
     ExtendedAttributesHelper attrsHelper = mock(ExtendedAttributesHelper.class);
-    DefaultFSStrategy strategy = new DefaultFSStrategy(attrsHelper, observationRegistry);
+    ServiceConfigurationProperties config = new ServiceConfigurationProperties();
+    BufferProperties bufferProperties = new BufferProperties();
+    bufferProperties.setFileBufferSizeBytes(1048576);
+    config.setBuffer(bufferProperties);
+    DefaultFSStrategy strategy = new DefaultFSStrategy(attrsHelper, config, observationRegistry);
 
     byte[] payload =
         ("This is a test payload for stream upload checksum validation.\n"

@@ -47,7 +47,7 @@ class StoRMResourceTests {
   @Mock ReplaceContentStrategy strategy;
   @Mock PathResolver resolver;
 
-  private final FilesystemAccess access = new DefaultFSStrategy(helper, null);
+  private final FilesystemAccess access = new DefaultFSStrategy(helper, null, null);
   private final StoRMResourceFactory factory =
       new StoRMResourceFactory(access, helper, resolver, strategy);
   private File file;

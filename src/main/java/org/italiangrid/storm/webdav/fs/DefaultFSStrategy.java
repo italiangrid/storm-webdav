@@ -6,15 +6,18 @@ package org.italiangrid.storm.webdav.fs;
 
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import org.apache.commons.io.FileUtils;
 import org.italiangrid.storm.webdav.checksum.Adler32ChecksumInputStream;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties;
 import org.italiangrid.storm.webdav.fs.attrs.ExtendedAttributesHelper;
 import org.italiangrid.storm.webdav.utils.IOExceptionHelper;
 import org.slf4j.Logger;
@@ -30,12 +33,17 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
   final ExtendedAttributesHelper attrsHelper;
 
+  final int localFileBufferSize;
+
   private final ObservationRegistry observationRegistry;
 
   public DefaultFSStrategy(
-      ExtendedAttributesHelper helper, ObservationRegistry observationRegistry) {
+      ExtendedAttributesHelper helper,
+      ServiceConfigurationProperties config,
+      ObservationRegistry observationRegistry) {
 
     attrsHelper = helper;
+    localFileBufferSize = config != null ? config.getBuffer().getFileBufferSizeBytes() : 0;
     this.observationRegistry = observationRegistry;
   }
 
@@ -118,6 +126,14 @@ public class DefaultFSStrategy implements FilesystemAccess {
     });
   }
 
+  private OutputStream prepareOutputStream(Path path) throws IOException {
+    OutputStream fos = Files.newOutputStream(path);
+    if (localFileBufferSize > 0) {
+      fos = new BufferedOutputStream(fos, localFileBufferSize);
+    }
+    return fos;
+  }
+
   @Override
   public File create(File file, InputStream in) {
 
@@ -132,7 +148,7 @@ public class DefaultFSStrategy implements FilesystemAccess {
             Set.of(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.valueOf("PROPFIND")));
       }
 
-      try (OutputStream fos = Files.newOutputStream(file.toPath())) {
+      try (OutputStream fos = prepareOutputStream(file.toPath())) {
 
         Adler32ChecksumInputStream cis = new Adler32ChecksumInputStream(in);
 
