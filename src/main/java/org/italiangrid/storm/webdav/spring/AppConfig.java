@@ -169,10 +169,12 @@ public class AppConfig {
 
   @Bean
   @Primary
-  FilesystemAccess filesystemAccess(ObservationRegistry observationRegistry) {
+  FilesystemAccess filesystemAccess(
+      ServiceConfigurationProperties config, ObservationRegistry observationRegistry) {
 
     return new MetricsFSStrategyWrapper(
-        new DefaultFSStrategy(extendedAttributesHelper(observationRegistry), observationRegistry),
+        new DefaultFSStrategy(
+            extendedAttributesHelper(observationRegistry), config, observationRegistry),
         metricRegistry());
   }
 
