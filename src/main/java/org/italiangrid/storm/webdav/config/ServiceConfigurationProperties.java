@@ -306,7 +306,7 @@ public class ServiceConfigurationProperties implements ServiceConfiguration {
 
     @NotBlank String trustAnchorsDir;
 
-    @Positive long trustAnchorsRefreshIntervalSecs = 86400;
+    @Positive long trustAnchorsRefreshIntervalSecs;
 
     boolean requireClientCert = true;
 

@@ -132,7 +132,7 @@ storm:
     # Trust anchors directory
     trustAnchorsDir: ${STORM_WEBDAV_TRUST_ANCHORS_DIR:/etc/grid-security/certificates}
     # How often (seconds) trust anchors are refreshed from the trust anchors directory
-    trustAnchorsRefreshIntervalSecs: ${STORM_WEBDAV_TRUST_ANCHORS_REFRESH_INTERVAL:86400}
+    trustAnchorsRefreshIntervalSecs: ${STORM_WEBDAV_TRUST_ANCHORS_REFRESH_INTERVAL:3600}
     # Should StoRM WebDAV always require a valid client certificate on the HTTPS endpoint?
     # Set to 'false' if you want token-based authentication to work (and thus third-party copy)
     requireClientCert: ${STORM_WEBDAV_REQUIRE_CLIENT_CERT:true}
