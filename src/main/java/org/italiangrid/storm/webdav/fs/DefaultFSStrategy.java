@@ -44,17 +44,16 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
     Observation observation =
         Observation.createNotStarted("fs-strategy-mkdir", this.observationRegistry);
-    return observation.observe(
-        () -> {
-          LOG.debug("mkdir: parent={}, dir={}", parentDirectory.getAbsolutePath(), dirName);
+    return observation.observe(() -> {
+      LOG.debug("mkdir: parent={}, dir={}", parentDirectory.getAbsolutePath(), dirName);
 
-          File nd = new File(parentDirectory, dirName);
+      File nd = new File(parentDirectory, dirName);
 
-          if (!nd.mkdir()) {
-            LOG.warn("mkdir did not create {}", nd.getAbsolutePath());
-          }
-          return nd;
-        });
+      if (!nd.mkdir()) {
+        LOG.warn("mkdir did not create {}", nd.getAbsolutePath());
+      }
+      return nd;
+    });
   }
 
   @Override
@@ -62,11 +61,10 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
     Observation observation =
         Observation.createNotStarted("fs-strategy-rm", this.observationRegistry);
-    observation.observeChecked(
-        () -> {
-          LOG.debug("rm: {}", f.getAbsolutePath());
-          Files.delete(f.toPath());
-        });
+    observation.observeChecked(() -> {
+      LOG.debug("rm: {}", f.getAbsolutePath());
+      Files.delete(f.toPath());
+    });
   }
 
   @Override
@@ -74,19 +72,18 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
     Observation observation =
         Observation.createNotStarted("fs-strategy-mv", this.observationRegistry);
-    observation.observe(
-        () -> {
-          LOG.debug("mv: source={}, dest={}", source.getAbsolutePath(), dest.getAbsolutePath());
+    observation.observe(() -> {
+      LOG.debug("mv: source={}, dest={}", source.getAbsolutePath(), dest.getAbsolutePath());
 
-          try {
+      try {
 
-            // Overwrites the destination, if it exists
-            Files.move(source.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+        // Overwrites the destination, if it exists
+        Files.move(source.toPath(), dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-          } catch (IOException e) {
-            throw IOExceptionHelper.getStoRMWebDAVError(e);
-          }
-        });
+      } catch (IOException e) {
+        throw IOExceptionHelper.getStoRMWebDAVError(e);
+      }
+    });
   }
 
   @Override
@@ -101,25 +98,24 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
     Observation observation =
         Observation.createNotStarted("fs-strategy-cp", this.observationRegistry);
-    observation.observe(
-        () -> {
-          LOG.debug("cp: source={} target={}", source.getAbsolutePath(), dest.getAbsolutePath());
+    observation.observe(() -> {
+      LOG.debug("cp: source={} target={}", source.getAbsolutePath(), dest.getAbsolutePath());
 
-          try {
+      try {
 
-            if (source.isDirectory()) {
+        if (source.isDirectory()) {
 
-              FileUtils.copyDirectory(source, dest);
+          FileUtils.copyDirectory(source, dest);
 
-            } else {
+        } else {
 
-              Files.copy(source.toPath(), dest.toPath());
-            }
+          Files.copy(source.toPath(), dest.toPath());
+        }
 
-          } catch (IOException e) {
-            throw IOExceptionHelper.getStoRMWebDAVError(e);
-          }
-        });
+      } catch (IOException e) {
+        throw IOExceptionHelper.getStoRMWebDAVError(e);
+      }
+    });
   }
 
   @Override
@@ -127,28 +123,27 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
     Observation observation =
         Observation.createNotStarted("fs-strategy-create", this.observationRegistry);
-    return observation.observe(
-        () -> {
-          LOG.debug("create: file={}", file.getAbsolutePath());
+    return observation.observe(() -> {
+      LOG.debug("create: file={}", file.getAbsolutePath());
 
-          if (file.isDirectory()) {
-            throw new MethodNotAllowedException(
-                HttpMethod.PUT,
-                Set.of(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.valueOf("PROPFIND")));
-          }
+      if (file.isDirectory()) {
+        throw new MethodNotAllowedException(
+            HttpMethod.PUT,
+            Set.of(HttpMethod.GET, HttpMethod.HEAD, HttpMethod.valueOf("PROPFIND")));
+      }
 
-          try (OutputStream fos = Files.newOutputStream(file.toPath())) {
+      try (OutputStream fos = Files.newOutputStream(file.toPath())) {
 
-            Adler32ChecksumInputStream cis = new Adler32ChecksumInputStream(in);
+        Adler32ChecksumInputStream cis = new Adler32ChecksumInputStream(in);
 
-            cis.transferTo(fos);
-            attrsHelper.setChecksumAttribute(file, cis.getChecksumValue());
+        cis.transferTo(fos);
+        attrsHelper.setChecksumAttribute(file, cis.getChecksumValue());
 
-            return file;
+        return file;
 
-          } catch (IOException e) {
-            throw IOExceptionHelper.getStoRMWebDAVError(e);
-          }
-        });
+      } catch (IOException e) {
+        throw IOExceptionHelper.getStoRMWebDAVError(e);
+      }
+    });
   }
 }

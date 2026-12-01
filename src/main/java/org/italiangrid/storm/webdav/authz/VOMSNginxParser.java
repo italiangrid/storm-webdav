@@ -47,54 +47,50 @@ public final class VOMSNginxParser {
         .ifPresent(vomsFqansHeader -> attrs.setFQANs(Arrays.asList(vomsFqansHeader.split(","))));
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_VO_HEADER)).ifPresent(attrs::setVO);
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_SERVER_URI_HEADER))
-        .ifPresent(
-            vomsServerUriHeader -> {
-              String[] splittedServerUri = vomsServerUriHeader.split(":");
-              attrs.setHost(splittedServerUri[0]);
-              attrs.setPort(Integer.parseInt(splittedServerUri[1]));
-            });
+        .ifPresent(vomsServerUriHeader -> {
+          String[] splittedServerUri = vomsServerUriHeader.split(":");
+          attrs.setHost(splittedServerUri[0]);
+          attrs.setPort(Integer.parseInt(splittedServerUri[1]));
+        });
     SimpleDateFormat simpleDateFormat = new SimpleDateFormat(VOMSConstants.VOMS_DATE_FORMAT);
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_NOT_BEFORE_HEADER))
-        .ifPresent(
-            vomsNotBeforeHeader -> {
-              try {
-                attrs.setNotBefore(simpleDateFormat.parse(vomsNotBeforeHeader));
-              } catch (ParseException e) {
-                LOG.warn(
-                    "Error parsing {} header: {}",
-                    VOMSConstants.VOMS_NOT_BEFORE_HEADER,
-                    vomsNotBeforeHeader);
-              }
-            });
+        .ifPresent(vomsNotBeforeHeader -> {
+          try {
+            attrs.setNotBefore(simpleDateFormat.parse(vomsNotBeforeHeader));
+          } catch (ParseException e) {
+            LOG.warn(
+                "Error parsing {} header: {}",
+                VOMSConstants.VOMS_NOT_BEFORE_HEADER,
+                vomsNotBeforeHeader);
+          }
+        });
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_NOT_AFTER_HEADER))
-        .ifPresent(
-            vomsNotAfterHeader -> {
-              try {
-                attrs.setNotAfter(simpleDateFormat.parse(vomsNotAfterHeader));
-              } catch (ParseException e) {
-                LOG.warn(
-                    "Error parsing {} header: {}",
-                    VOMSConstants.VOMS_NOT_AFTER_HEADER,
-                    vomsNotAfterHeader);
-              }
-            });
+        .ifPresent(vomsNotAfterHeader -> {
+          try {
+            attrs.setNotAfter(simpleDateFormat.parse(vomsNotAfterHeader));
+          } catch (ParseException e) {
+            LOG.warn(
+                "Error parsing {} header: {}",
+                VOMSConstants.VOMS_NOT_AFTER_HEADER,
+                vomsNotAfterHeader);
+          }
+        });
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_GENERIC_ATTRIBUTES_HEADER))
-        .ifPresent(
-            vomsGenericAttributesHeader -> {
-              List<VOMSGenericAttribute> genericAttrs = new ArrayList<>();
-              for (String genericAttribute : vomsGenericAttributesHeader.split(",")) {
-                Matcher matcher =
-                    VOMSConstants.VOMS_GENERIC_ATTRIBUTES_PATTERN.matcher(genericAttribute);
-                if (matcher.find()) {
-                  VOMSGenericAttributeImpl genericAttr = new VOMSGenericAttributeImpl();
-                  genericAttr.setName(matcher.group(1));
-                  genericAttr.setValue(matcher.group(2));
-                  genericAttr.setContext(matcher.group(3));
-                  genericAttrs.add(genericAttr);
-                }
-              }
-              attrs.setGenericAttributes(genericAttrs);
-            });
+        .ifPresent(vomsGenericAttributesHeader -> {
+          List<VOMSGenericAttribute> genericAttrs = new ArrayList<>();
+          for (String genericAttribute : vomsGenericAttributesHeader.split(",")) {
+            Matcher matcher =
+                VOMSConstants.VOMS_GENERIC_ATTRIBUTES_PATTERN.matcher(genericAttribute);
+            if (matcher.find()) {
+              VOMSGenericAttributeImpl genericAttr = new VOMSGenericAttributeImpl();
+              genericAttr.setName(matcher.group(1));
+              genericAttr.setValue(matcher.group(2));
+              genericAttr.setContext(matcher.group(3));
+              genericAttrs.add(genericAttr);
+            }
+          }
+          attrs.setGenericAttributes(genericAttrs);
+        });
     Optional.ofNullable(request.getHeader(VOMSConstants.VOMS_SERIAL_HEADER))
         .ifPresent(
             vomsSerialHeader -> attrs.setHolderSerialNumber(new BigInteger(vomsSerialHeader, 16)));

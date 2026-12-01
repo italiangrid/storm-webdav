@@ -326,18 +326,17 @@ public class AppConfig {
 
     clientProperties
         .getRegistration()
-        .forEach(
-            (k, v) -> {
-              LOG.info("Initializing OIDC provider: {}", k);
-              try {
-                clients.put(k, loader.load(k));
-              } catch (Exception e) {
-                LOG.warn("Error initializing OIDC provider {}: {}", k, e.getMessage());
-                if (LOG.isDebugEnabled()) {
-                  LOG.warn("Error initializing OIDC provider {}: {}", k, e.getMessage(), e);
-                }
-              }
-            });
+        .forEach((k, v) -> {
+          LOG.info("Initializing OIDC provider: {}", k);
+          try {
+            clients.put(k, loader.load(k));
+          } catch (Exception e) {
+            LOG.warn("Error initializing OIDC provider {}: {}", k, e.getMessage());
+            if (LOG.isDebugEnabled()) {
+              LOG.warn("Error initializing OIDC provider {}: {}", k, e.getMessage(), e);
+            }
+          }
+        });
 
     LOG.info(
         "OpenID providers configuration will be refreshed every {} minutes",
