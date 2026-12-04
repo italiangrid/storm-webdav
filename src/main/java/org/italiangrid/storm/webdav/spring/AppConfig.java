@@ -150,13 +150,6 @@ public class AppConfig {
   }
 
   @Bean
-  PEMCredential serviceCredential(ServiceConfiguration conf)
-      throws KeyStoreException, CertificateException, IOException {
-
-    return new PEMCredential(conf.getPrivateKeyPath(), conf.getCertificatePath(), null);
-  }
-
-  @Bean
   StorageAreaConfiguration storageAreaConfiguration(ServiceConfiguration conf) {
     return new SAConfigurationParser(conf);
   }
@@ -259,8 +252,6 @@ public class AppConfig {
             .setConnectTimeout(props.getTimeoutInSecs(), TimeUnit.SECONDS)
             .build();
 
-    PEMCredential serviceCredential = serviceCredential(conf);
-
     X509CertChainValidatorExt validator =
         canlCertChainCustomValidator(conf, b -> b.namespaceChecks(NamespaceCheckingMode.IGNORE));
     SSLTrustManager tm = new SSLTrustManager(validator);
@@ -278,6 +269,8 @@ public class AppConfig {
 
     if (props.isEnableTlsClientAuth()) {
       LOG.info("TLS client auth for third-party transfers: ENABLED");
+      PEMCredential serviceCredential =
+          new PEMCredential(conf.getPrivateKeyPath(), conf.getCertificatePath(), null);
       ctx.init(new KeyManager[] {serviceCredential.getKeyManager()}, new TrustManager[] {tm}, null);
     } else {
       LOG.info("TLS client auth for third-party transfers: DISABLED");
