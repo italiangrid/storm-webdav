@@ -143,8 +143,10 @@ public class StoRMFileResource extends StoRMResource
       throw IOExceptionHelper.getStoRMWebDAVError(e);
     }
 
-    // Need to update the checksum...
-    calculateChecksum();
+    if (!resourceFactory.isDisableChecksum()) {
+      // Need to update the checksum...
+      calculateChecksum();
+    }
   }
 
   protected void calculateChecksum() {

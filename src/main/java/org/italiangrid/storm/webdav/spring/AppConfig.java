@@ -169,10 +169,12 @@ public class AppConfig {
 
   @Bean
   @Primary
-  FilesystemAccess filesystemAccess(ObservationRegistry observationRegistry) {
+  FilesystemAccess filesystemAccess(
+      ObservationRegistry observationRegistry, ServiceConfigurationProperties conf) {
 
     return new MetricsFSStrategyWrapper(
-        new DefaultFSStrategy(extendedAttributesHelper(observationRegistry), observationRegistry),
+        new DefaultFSStrategy(
+            extendedAttributesHelper(observationRegistry), observationRegistry, conf),
         metricRegistry());
   }
 
@@ -415,10 +417,11 @@ public class AppConfig {
   ReplaceContentStrategy earlyChecksumStrategy(
       MetricRegistry registry,
       ExtendedAttributesHelper ah,
-      ObservationRegistry observationRegistry) {
+      ObservationRegistry observationRegistry,
+      ServiceConfigurationProperties config) {
     LOG.info("Checksum strategy: early");
     return new MetricsReplaceContentStrategy(
-        registry, new EarlyChecksumStrategy(ah), observationRegistry);
+        registry, new EarlyChecksumStrategy(ah, config.isDisableChecksum()), observationRegistry);
   }
 
   @Bean
@@ -426,10 +429,11 @@ public class AppConfig {
   ReplaceContentStrategy lateChecksumStrategy(
       MetricRegistry registry,
       ExtendedAttributesHelper ah,
-      ObservationRegistry observationRegistry) {
+      ObservationRegistry observationRegistry,
+      ServiceConfigurationProperties config) {
     LOG.info("Checksum strategy: late");
     return new MetricsReplaceContentStrategy(
-        registry, new LateChecksumStrategy(ah), observationRegistry);
+        registry, new LateChecksumStrategy(ah, config.isDisableChecksum()), observationRegistry);
   }
 
   @Bean

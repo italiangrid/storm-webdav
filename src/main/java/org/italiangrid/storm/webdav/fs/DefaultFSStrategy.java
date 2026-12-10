@@ -15,6 +15,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.Set;
 import org.apache.commons.io.FileUtils;
 import org.italiangrid.storm.webdav.checksum.Adler32ChecksumInputStream;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties;
 import org.italiangrid.storm.webdav.fs.attrs.ExtendedAttributesHelper;
 import org.italiangrid.storm.webdav.utils.IOExceptionHelper;
 import org.slf4j.Logger;
@@ -32,11 +33,16 @@ public class DefaultFSStrategy implements FilesystemAccess {
 
   private final ObservationRegistry observationRegistry;
 
+  private final boolean disableChecksum;
+
   public DefaultFSStrategy(
-      ExtendedAttributesHelper helper, ObservationRegistry observationRegistry) {
+      ExtendedAttributesHelper helper,
+      ObservationRegistry observationRegistry,
+      ServiceConfigurationProperties config) {
 
     attrsHelper = helper;
     this.observationRegistry = observationRegistry;
+    disableChecksum = config.isDisableChecksum();
   }
 
   @Override
@@ -138,6 +144,11 @@ public class DefaultFSStrategy implements FilesystemAccess {
           }
 
           try (OutputStream fos = Files.newOutputStream(file.toPath())) {
+
+            if (disableChecksum) {
+              in.transferTo(fos);
+              return file;
+            }
 
             Adler32ChecksumInputStream cis = new Adler32ChecksumInputStream(in);
 

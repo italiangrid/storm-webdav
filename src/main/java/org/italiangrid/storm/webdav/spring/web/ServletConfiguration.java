@@ -132,7 +132,8 @@ public class ServletConfiguration {
       ExtendedAttributesHelper attrsHelper,
       PathResolver resolver,
       ReplaceContentStrategy rcs,
-      ObservationRegistry observationRegistry) {
+      ObservationRegistry observationRegistry,
+      ServiceConfigurationProperties config) {
     FilterRegistrationBean<MiltonFilter> miltonFilter =
         new FilterRegistrationBean<>(
             new MiltonFilter(
@@ -140,6 +141,7 @@ public class ServletConfiguration {
                 attrsHelper,
                 resolver,
                 rcs,
+                config.isDisableChecksum(),
                 deleteFilesWithMismatchedChecksums,
                 observationRegistry));
     miltonFilter.addUrlPatterns("/*");

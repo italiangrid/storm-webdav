@@ -4,14 +4,20 @@
 
 package org.italiangrid.storm.webdav.test.checksum;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.common.io.CountingOutputStream;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import org.italiangrid.storm.webdav.checksum.Adler32ChecksumInputStream;
+import org.italiangrid.storm.webdav.checksum.Adler32ChecksumOutputStream;
 import org.italiangrid.storm.webdav.utils.ChecksumHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +67,22 @@ class ChecksumHelperTest {
     assertEquals("0bc002ed", newChecksum);
     assertEquals(7, oldChecksum.length());
     assertEquals("bc002ed", oldChecksum);
+  }
+
+  @Test
+  void disabledOutputStreamCopiesWithoutUpdatingChecksum() throws IOException {
+    byte[] payload = "test payload".getBytes(StandardCharsets.UTF_8);
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    Adler32ChecksumOutputStream stream =
+        new Adler32ChecksumOutputStream(new CountingOutputStream(output), Path.of("test"), true);
+
+    stream.write(payload[0]);
+    stream.write(payload, 1, payload.length - 1);
+    stream.close();
+
+    assertEquals(payload.length, stream.getCount());
+    assertEquals(1L, stream.getChecksum().getValue());
+    assertArrayEquals(payload, output.toByteArray());
   }
 
   @Test

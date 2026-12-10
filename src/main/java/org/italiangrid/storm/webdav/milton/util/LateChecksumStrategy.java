@@ -18,8 +18,11 @@ public class LateChecksumStrategy implements ReplaceContentStrategy {
 
   private final ExtendedAttributesHelper attributesHelper;
 
-  public LateChecksumStrategy(ExtendedAttributesHelper ah) {
+  private final boolean disableChecksum;
+
+  public LateChecksumStrategy(ExtendedAttributesHelper ah, boolean disableChecksum) {
     this.attributesHelper = ah;
+    this.disableChecksum = disableChecksum;
   }
 
   @Override
@@ -29,7 +32,9 @@ public class LateChecksumStrategy implements ReplaceContentStrategy {
       throw new StoRMWebDAVError("Incomplete copy error!");
     }
 
-    calculateChecksum(targetFile);
+    if (!disableChecksum) {
+      calculateChecksum(targetFile);
+    }
   }
 
   protected void calculateChecksum(File targetFile) {

@@ -69,6 +69,7 @@ public final class HttpTransferClient implements TransferClient, DisposableBean 
   final int reportDelaySec;
   final int localFileBufferSize;
   final int socketBufferSize;
+  final boolean disableChecksum;
 
   private void reportStatus(TransferStatusCallback cb, TransferRequest req, TransferStatus s) {
     req.setTransferStatus(s);
@@ -95,6 +96,10 @@ public final class HttpTransferClient implements TransferClient, DisposableBean 
     reportDelaySec = properties.getReportDelaySecs();
     localFileBufferSize = config.getBuffer().getFileBufferSizeBytes();
     socketBufferSize = properties.getHttpClientSocketBufferSize();
+    disableChecksum = config.isDisableChecksum();
+    if (disableChecksum) {
+      LOG.debug("Checksum calculation, verification and extended attribute storage disabled");
+    }
   }
 
   @Override
@@ -147,7 +152,7 @@ public final class HttpTransferClient implements TransferClient, DisposableBean 
         fos = new BufferedOutputStream(fos, localFileBufferSize);
       }
 
-      return new Adler32ChecksumOutputStream(new CountingOutputStream(fos), path);
+      return new Adler32ChecksumOutputStream(new CountingOutputStream(fos), path, disableChecksum);
 
     } catch (IOException e) {
       throw new TransferError(e.getMessage(), e);
@@ -191,6 +196,7 @@ public final class HttpTransferClient implements TransferClient, DisposableBean 
               request,
               os,
               attributesHelper,
+              disableChecksum,
               MDC.getCopyOfContextMap(),
               socketBufferSize,
               resolver.resolveStorageArea(request.path()),

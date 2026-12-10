@@ -29,16 +29,28 @@ public class StoRMResourceFactory implements ResourceFactory {
 
   private final ReplaceContentStrategy rcs;
 
+  private final boolean disableChecksum;
+
   public StoRMResourceFactory(
       FilesystemAccess fs,
       ExtendedAttributesHelper attrsHelper,
       PathResolver resolver,
       ReplaceContentStrategy rcs) {
+    this(fs, attrsHelper, resolver, rcs, false);
+  }
+
+  public StoRMResourceFactory(
+      FilesystemAccess fs,
+      ExtendedAttributesHelper attrsHelper,
+      PathResolver resolver,
+      ReplaceContentStrategy rcs,
+      boolean disableChecksum) {
 
     this.fs = fs;
     this.resolver = resolver;
     this.attrsHelper = attrsHelper;
     this.rcs = rcs;
+    this.disableChecksum = disableChecksum;
   }
 
   @Override
@@ -91,5 +103,9 @@ public class StoRMResourceFactory implements ResourceFactory {
 
   public ReplaceContentStrategy getReplaceContentStrategy() {
     return rcs;
+  }
+
+  public boolean isDisableChecksum() {
+    return disableChecksum;
   }
 }

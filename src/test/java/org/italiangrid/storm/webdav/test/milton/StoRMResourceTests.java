@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Date;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties;
 import org.italiangrid.storm.webdav.fs.DefaultFSStrategy;
 import org.italiangrid.storm.webdav.fs.FilesystemAccess;
 import org.italiangrid.storm.webdav.fs.attrs.ExtendedAttributesHelper;
@@ -47,7 +48,8 @@ class StoRMResourceTests {
   @Mock ReplaceContentStrategy strategy;
   @Mock PathResolver resolver;
 
-  private final FilesystemAccess access = new DefaultFSStrategy(helper, null);
+  private final FilesystemAccess access =
+      new DefaultFSStrategy(helper, null, new ServiceConfigurationProperties());
   private final StoRMResourceFactory factory =
       new StoRMResourceFactory(access, helper, resolver, strategy);
   private File file;

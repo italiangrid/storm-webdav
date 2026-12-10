@@ -66,6 +66,8 @@ public class MiltonFilter implements Filter {
 
   private final ReplaceContentStrategy rcs;
 
+  private final boolean disableChecksum;
+
   private boolean deleteFilesWithMismatchedChecksums;
 
   private final ObservationRegistry observationRegistry;
@@ -75,6 +77,7 @@ public class MiltonFilter implements Filter {
       ExtendedAttributesHelper attrsHelper,
       PathResolver resolver,
       ReplaceContentStrategy rcs,
+      boolean disableChecksum,
       boolean deleteFilesWithMismatchedChecksums,
       ObservationRegistry observationRegistry) {
 
@@ -82,6 +85,7 @@ public class MiltonFilter implements Filter {
     this.attrsHelper = attrsHelper;
     this.resolver = resolver;
     this.rcs = rcs;
+    this.disableChecksum = disableChecksum;
     this.deleteFilesWithMismatchedChecksums = deleteFilesWithMismatchedChecksums;
     this.observationRegistry = observationRegistry;
   }
@@ -92,7 +96,7 @@ public class MiltonFilter implements Filter {
         new StoRMHTTPManagerBuilder(attrsHelper, resolver, deleteFilesWithMismatchedChecksums);
 
     final StoRMResourceFactory resourceFactory =
-        new StoRMResourceFactory(filesystemAccess, attrsHelper, resolver, rcs);
+        new StoRMResourceFactory(filesystemAccess, attrsHelper, resolver, rcs, disableChecksum);
 
     builder.setResourceFactory(resourceFactory);
 

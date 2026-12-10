@@ -470,6 +470,8 @@ public class ServiceConfigurationProperties implements ServiceConfiguration {
 
   private ChecksumStrategy checksumStrategy = ChecksumStrategy.EARLY;
 
+  private boolean disableChecksum;
+
   private BufferProperties buffer;
 
   private RedirectorProperties redirector;
@@ -682,6 +684,14 @@ public class ServiceConfigurationProperties implements ServiceConfiguration {
 
   public void setChecksumStrategy(ChecksumStrategy checksumStrategy) {
     this.checksumStrategy = checksumStrategy;
+  }
+
+  public boolean isDisableChecksum() {
+    return disableChecksum;
+  }
+
+  public void setDisableChecksum(boolean disableChecksum) {
+    this.disableChecksum = disableChecksum;
   }
 
   @Override

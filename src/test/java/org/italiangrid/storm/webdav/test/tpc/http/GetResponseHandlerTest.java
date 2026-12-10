@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
@@ -57,7 +58,19 @@ class GetResponseHandlerTest extends ClientTestSupport {
     handler.handleResponse(response);
 
     verify(entity).getContent();
+    verify(os).getChecksumValue();
     verify(eah).setChecksumAttribute(ArgumentMatchers.<Path>any(), any());
+  }
+
+  @Test
+  void handlerSkipsChecksumWhenDisabled() throws IOException {
+    handler = new GetResponseHandler(req, os, eah, storageAreaInfo, true);
+    handler.handleResponse(response);
+
+    verify(entity).getContent();
+    verify(os, never()).getChecksumValue();
+    verify(req, never()).expectedChecksum();
+    verify(eah, never()).setChecksumAttribute(ArgumentMatchers.<Path>any(), any());
   }
 
   @Test

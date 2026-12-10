@@ -39,6 +39,7 @@ public class GetResponseHandler extends ResponseHandlerSupport
   final GetTransferRequest request;
   final Adler32ChecksumOutputStream fileStream;
   final ExtendedAttributesHelper attributesHelper;
+  final boolean disableChecksum;
   final int bufferSize;
   final StorageAreaInfo storageAreaInfo;
   final ApacheHttpClientContext observationContext;
@@ -47,6 +48,7 @@ public class GetResponseHandler extends ResponseHandlerSupport
       GetTransferRequest req,
       Adler32ChecksumOutputStream fs,
       ExtendedAttributesHelper ah,
+      boolean disableChecksum,
       Map<String, String> mdcContextMap,
       int bufSiz,
       StorageAreaInfo storageAreaInfo,
@@ -56,6 +58,7 @@ public class GetResponseHandler extends ResponseHandlerSupport
     request = req;
     fileStream = fs;
     attributesHelper = ah;
+    this.disableChecksum = disableChecksum;
     bufferSize = bufSiz;
     this.storageAreaInfo = storageAreaInfo;
     this.observationContext = observationContext;
@@ -66,7 +69,24 @@ public class GetResponseHandler extends ResponseHandlerSupport
       Adler32ChecksumOutputStream fs,
       ExtendedAttributesHelper ah,
       StorageAreaInfo storageAreaInfo) {
-    this(req, fs, ah, Collections.emptyMap(), DEFAULT_BUFFER_SIZE, storageAreaInfo, null);
+    this(req, fs, ah, false, Collections.emptyMap(), DEFAULT_BUFFER_SIZE, storageAreaInfo, null);
+  }
+
+  public GetResponseHandler(
+      GetTransferRequest req,
+      Adler32ChecksumOutputStream fs,
+      ExtendedAttributesHelper ah,
+      StorageAreaInfo storageAreaInfo,
+      boolean disableChecksum) {
+    this(
+        req,
+        fs,
+        ah,
+        disableChecksum,
+        Collections.emptyMap(),
+        DEFAULT_BUFFER_SIZE,
+        storageAreaInfo,
+        null);
   }
 
   private void writeEntityToStream(HttpEntity entity, OutputStream os)
@@ -147,20 +167,22 @@ public class GetResponseHandler extends ResponseHandlerSupport
               "File too small: minimum size " + storageAreaInfo.minFileSize() + " bytes");
         }
 
-        String checksum = fileStream.getChecksumValue();
-        // The ACTIVE site MUST compute a digest based on the received data from the PASSIVE site
-        // and check it against the one provided by the client. This is necessary to avoid
-        // corruption during traffic.
-        request
-            .expectedChecksum()
-            .ifPresent(
-                expectedChecksum -> {
-                  if (!expectedChecksum.equals(checksum)) {
-                    throw new ChecksumVerificationError(
-                        "client/server checksum mismatch (checksum of the received file mismatch)");
-                  }
-                });
-        attributesHelper.setChecksumAttribute(fileStream.getPath(), checksum);
+        if (!disableChecksum) {
+          String checksum = fileStream.getChecksumValue();
+          // The ACTIVE site MUST compute a digest based on the received data from the PASSIVE site
+          // and check it against the one provided by the client. This is necessary to avoid
+          // corruption during traffic.
+          request
+              .expectedChecksum()
+              .ifPresent(
+                  expectedChecksum -> {
+                    if (!expectedChecksum.equals(checksum)) {
+                      throw new ChecksumVerificationError(
+                          "client/server checksum mismatch (checksum of the received file mismatch)");
+                    }
+                  });
+          attributesHelper.setChecksumAttribute(fileStream.getPath(), checksum);
+        }
         if (storageAreaInfo.tapeEnabled()) {
           try {
             attributesHelper.setPremigrateAttribute(fileStream.getPath());

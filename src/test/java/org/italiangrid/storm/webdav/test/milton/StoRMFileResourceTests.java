@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import io.micrometer.observation.ObservationRegistry;
 import io.milton.http.Auth;
@@ -34,6 +35,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import javax.xml.namespace.QName;
+import org.italiangrid.storm.webdav.config.ServiceConfigurationProperties;
 import org.italiangrid.storm.webdav.error.StoRMWebDAVError;
 import org.italiangrid.storm.webdav.fs.DefaultFSStrategy;
 import org.italiangrid.storm.webdav.fs.FilesystemAccess;
@@ -43,6 +45,7 @@ import org.italiangrid.storm.webdav.milton.StoRMDirectoryResource;
 import org.italiangrid.storm.webdav.milton.StoRMFileResource;
 import org.italiangrid.storm.webdav.milton.StoRMResourceFactory;
 import org.italiangrid.storm.webdav.milton.util.EarlyChecksumStrategy;
+import org.italiangrid.storm.webdav.milton.util.LateChecksumStrategy;
 import org.italiangrid.storm.webdav.milton.util.ReplaceContentStrategy;
 import org.italiangrid.storm.webdav.server.PathResolver;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,10 +68,11 @@ class StoRMFileResourceTests {
   @Mock Request request;
   @Mock Method method;
   @Mock Auth auth;
-  ReplaceContentStrategy strategy = new EarlyChecksumStrategy(helper);
+  ReplaceContentStrategy strategy = new EarlyChecksumStrategy(helper, false);
   @Mock PathResolver resolver;
 
-  private final FilesystemAccess access = new DefaultFSStrategy(helper, null);
+  private final FilesystemAccess access =
+      new DefaultFSStrategy(helper, null, new ServiceConfigurationProperties());
   private final StoRMResourceFactory factory =
       new StoRMResourceFactory(access, helper, resolver, strategy);
   private File file;
@@ -215,6 +219,50 @@ class StoRMFileResourceTests {
     validateRangeHelper(new Range(null, null), ins, "Invalid range: range start not defined");
     validateRangeHelper(new Range(100, 200), ins, "Invalid range: range start out of bounds");
     validateRangeHelper(new Range(0, 200), ins, "Invalid range: range end out of bounds");
+  }
+
+  @Test
+  void replacePartialContentSkipsChecksumWhenDisabled() throws IOException {
+    ExtendedAttributesHelper attributesHelper = mock(ExtendedAttributesHelper.class);
+    StoRMResourceFactory disabledFactory =
+        new StoRMResourceFactory(access, attributesHelper, resolver, strategy, true);
+    StoRMFileResource noChecksumResource = new StoRMFileResource(disabledFactory, file);
+
+    noChecksumResource.replacePartialContent(
+        new Range(0, 3), new ByteArrayInputStream("New".getBytes(StandardCharsets.UTF_8)));
+
+    assertEquals("New file content", Files.readString(path));
+    verifyNoInteractions(attributesHelper);
+  }
+
+  @Test
+  void earlyReplaceContentSkipsChecksumWhenDisabled()
+      throws IOException, BadRequestException, ConflictException, NotAuthorizedException {
+    ExtendedAttributesHelper attributesHelper = mock(ExtendedAttributesHelper.class);
+    verifyReplaceContentSkipsChecksumWhenDisabled(
+        new EarlyChecksumStrategy(attributesHelper, true), attributesHelper);
+  }
+
+  @Test
+  void lateReplaceContentSkipsChecksumWhenDisabled()
+      throws IOException, BadRequestException, ConflictException, NotAuthorizedException {
+    ExtendedAttributesHelper attributesHelper = mock(ExtendedAttributesHelper.class);
+    verifyReplaceContentSkipsChecksumWhenDisabled(
+        new LateChecksumStrategy(attributesHelper, true), attributesHelper);
+  }
+
+  private void verifyReplaceContentSkipsChecksumWhenDisabled(
+      ReplaceContentStrategy disabledStrategy, ExtendedAttributesHelper attributesHelper)
+      throws IOException, BadRequestException, ConflictException, NotAuthorizedException {
+    StoRMResourceFactory disabledFactory =
+        new StoRMResourceFactory(access, attributesHelper, resolver, disabledStrategy, true);
+    StoRMFileResource noChecksumResource = new StoRMFileResource(disabledFactory, file);
+
+    noChecksumResource.replaceContent(
+        new ByteArrayInputStream("New".getBytes(StandardCharsets.UTF_8)), 3L);
+
+    assertEquals("New file content", Files.readString(path));
+    verifyNoInteractions(attributesHelper);
   }
 
   @Test

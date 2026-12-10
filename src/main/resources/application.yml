@@ -72,6 +72,8 @@ storm:
     delete-files-with-mismatched-checksums: ${RFC9530_DELETE_FILES_WITH_MISMATCHED_CHECKSUMS:false}
 
   checksum-strategy: early
+  # Disable checksum calculation, verification and extended attribute storage
+  disable-checksum: ${STORM_WEBDAV_DISABLE_CHECKSUM:false}
 
   redirector:
     enabled: false

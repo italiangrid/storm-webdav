@@ -16,18 +16,24 @@ public class EarlyChecksumStrategy implements ReplaceContentStrategy {
 
   private final ExtendedAttributesHelper attributesHelper;
 
-  public EarlyChecksumStrategy(ExtendedAttributesHelper ah) {
+  private final boolean disableChecksum;
+
+  public EarlyChecksumStrategy(ExtendedAttributesHelper ah, boolean disableChecksum) {
     this.attributesHelper = ah;
+    this.disableChecksum = disableChecksum;
   }
 
   @Override
   public void replaceContent(InputStream in, Long length, File targetFile) throws IOException {
-    Adler32ChecksumInputStream cis = new Adler32ChecksumInputStream(in);
+    InputStream content = disableChecksum ? in : new Adler32ChecksumInputStream(in);
 
-    if (RangeCopyHelper.rangeCopy(cis, targetFile, 0, length) != length) {
+    if (RangeCopyHelper.rangeCopy(content, targetFile, 0, length) != length) {
       throw new StoRMWebDAVError("Incomplete copy error!");
     }
 
-    attributesHelper.setChecksumAttribute(targetFile, cis.getChecksumValue());
+    if (!disableChecksum) {
+      attributesHelper.setChecksumAttribute(
+          targetFile, ((Adler32ChecksumInputStream) content).getChecksumValue());
+    }
   }
 }
