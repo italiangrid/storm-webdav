@@ -97,6 +97,7 @@ public class GetResponseHandler extends ResponseHandlerSupport
                 .map(Header::getValue)
                 .map(Long::parseLong);
         contentLenght.ifPresent(contentLenghtValue -> {
+          LOG.info("Content-Length header value: {}", contentLenghtValue);
           if (contentLenghtValue < storageAreaInfo.minFileSize()) {
             throw new FileTooSmall(
                 "File too small: minimum size " + storageAreaInfo.minFileSize() + " bytes");
