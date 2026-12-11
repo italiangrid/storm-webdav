@@ -6,6 +6,26 @@ SPDX-License-Identifier: Apache-2.0
 
 # Changelog
 
+## 1.15.0 (2026-12-11)
+
+### Added
+
+* Add file buffer support for PUT requests
+
+### Changed
+
+* Send at least one in progress PerfMarker
+* Allow stat of parent directories
+* Change default trust anchors refresh interval to 1 hour
+* Update dependencies, in particular Spring Boot to 4.0.10 and Bootstrap
+
+### Fixed
+
+* Always send connection information in PerfMarker and SciTags start firefly
+* Delete inefficient StormCountingOutputStream to improve TPC performance
+* Do not include brackets in IPv6 for SciTags
+* Create PEMCredential only when TLS client auth for TPC is enabled
+
 ## 1.14.0 (2026-10-29)
 
 ### Added
